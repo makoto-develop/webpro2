@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once("dbconf.inc");
 // HTMLに表示する文字を安全に変換します。
 function h($text) {
@@ -6,7 +7,13 @@ function h($text) {
 }
 
 $errorMessage = '';
+$cartErrMsg   = '';
 $goods        = null;
+
+if (isset($_SESSION['errMsg'])) {
+    $cartErrMsg = $_SESSION['errMsg'];
+    unset($_SESSION['errMsg']);
+}
 
 $mysqli = mysqli_connect(DB_URL, DB_USER, DB_PASS, DB_NAME);
 
@@ -125,8 +132,55 @@ if (!$mysqli) {
             font-weight: bold;
             color: #c0392b;
         }
+        .cart-form {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f2f8f3;
+            border: 1px solid #d7ddd7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .cart-form label {
+            font-weight: 700;
+        }
+        .cart-form input[type="text"] {
+            width: 80px;
+            padding: 8px 10px;
+            border: 1px solid #aeb8b1;
+            border-radius: 4px;
+            font: inherit;
+            text-align: right;
+        }
+        .cart-form input[type="submit"] {
+            padding: 9px 18px;
+            border: 0;
+            border-radius: 4px;
+            background: #078a45;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cart-form input[type="submit"]:hover {
+            background: #056d36;
+        }
+        .error-msg {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-left: 4px solid #c0392b;
+            background: #fdf2f2;
+            color: #c0392b;
+            font-weight: 700;
+        }
         a { color: #1269b0; }
-        .back-link { display: inline-block; margin-top: 24px; }
+        .nav-links {
+            margin-top: 24px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
         @media (max-width: 600px) {
             .container { width: calc(100% - 24px); margin: 20px auto; }
             header, main { padding: 22px 20px; }
@@ -173,12 +227,27 @@ if (!$mysqli) {
                             <tr><th>単価</th><td class="price">¥<?php echo number_format((int)$goods['Price']); ?></td></tr>
                             <tr><th>在庫数</th><td><?php echo (int)$goods['Stock']; ?> 個</td></tr>
                         </table>
+
+                        <form class="cart-form" action="./CartAdd.php" method="post">
+                            <input type="hidden" name="gid" value="<?php echo (int)$goods['GoodsID']; ?>">
+                            <label for="num">購入数：</label>
+                            <input type="text" id="num" name="num" value="1">
+                            <input type="submit" value="買い物カゴへ">
+                        </form>
+
+                        <?php if ($cartErrMsg !== ''): ?>
+                            <p class="error-msg"><?php echo h($cartErrMsg); ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <?php
             }
             ?>
-            <p class="back-link"><a href="javascript:history.back()">← 前のページに戻る</a></p>
+            <div class="nav-links">
+                <a href="javascript:history.back()">← 前のページに戻る</a>
+                <a href="index.php">トップページへ戻る</a>
+                <a href="CartDisplay.php">買い物カゴを見る</a>
+            </div>
         </section>
     </main>
 </div>
